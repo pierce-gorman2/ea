@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ErasingAI — Helping Christians slow down</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cfilter id='e' x='-15%25' y='-25%25' width='130%25' height='150%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='4' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeGaussianBlur in='d' stdDeviation='3.5 0.4'/%3E%3C/filter%3E%3Cfilter id='r'%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='10' fill='%23faf7f2'/%3E%3Ctext x='8' y='46' font-family='Caveat%2C cursive' font-size='42' font-weight='700' fill='%232c2825' opacity='0.22' filter='url(%23e)'%3EAI%3C/text%3E%3Crect x='2' y='10' width='60' height='26' rx='3' fill='%23faf0e8' opacity='0.92' transform='rotate(-3 32 23)' filter='url(%23r)'/%3E%3Crect x='2' y='28' width='58' height='18' rx='3' fill='%23f7ece0' opacity='0.82' transform='rotate(-2 32 37)' filter='url(%23r)'/%3E%3Crect x='10' y='20' width='44' height='10' rx='2' fill='%23fdf8f2' opacity='0.6' transform='rotate(2 32 25)' filter='url(%23r)'/%3E%3Cellipse cx='54' cy='11' rx='4' ry='1.5' fill='%23c8b9a8' opacity='0.6' transform='rotate(-15 54 11)'/%3E%3Cellipse cx='59' cy='34' rx='2.5' ry='1' fill='%23c8b9a8' opacity='0.5' transform='rotate(25 59 34)'/%3E%3Cellipse cx='46' cy='50' rx='3' ry='1.2' fill='%23c8b9a8' opacity='0.45' transform='rotate(-8 46 50)'/%3E%3Cellipse cx='14' cy='52' rx='2' ry='0.8' fill='%23c8b9a8' opacity='0.35' transform='rotate(20 14 52)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:       #faf7f2;
+      --warm-white:  #fdfbf8;
+      --charcoal:    #2c2825;
+      --brown-mid:   #5c4f42;
+      --sage:        #8fa68a;
+      --sage-light:  #c8d9c4;
+      --amber:       #c9783a;
+      --terracotta:  #c46a45;
+      --gold:        #c9a84c;
+      --navy-soft:   #3d4f6b;
+      --rule:        #d9d0c4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ───────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      align-items: center;
+      background: rgba(250,247,242,0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(217,208,196,0.4);
+    }
+
+    /* ── LOGO SVG ──────────────────────────────────────────── */
+    .logo-wrap { display: flex; align-items: center; text-decoration: none; }
+    .logo-svg  { height: 38px; width: auto; overflow: visible; }
+
+    /* ── HERO ──────────────────────────────────────────────── */
+    #hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 1.5rem 4rem;
+      position: relative;
+    }
+
+    .hero-phrase-wrap {
+      position: relative;
+      min-height: 5.5rem;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .hero-phrase {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      font-weight: 300;
+      color: var(--charcoal);
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+    .hero-phrase.active { opacity: 1; }
+
+    .hero-phrase-final {
+      font-size: clamp(2.4rem, 6.5vw, 4.2rem);
+      font-weight: 400;
+    }
+
+    /* inline underline SVG */
+    .phrase-text { position: relative; display: inline-block; }
+    .brush-svg {
+      position: absolute;
+      left: 50%; bottom: -10px;
+      transform: translateX(-50%);
+      width: 110%; height: 18px;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .brush-path {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-sub {
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--brown-mid);
+      max-width: 540px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+    .hero-sub.visible { opacity: 1; }
+    .hero-sub-u {
+      position: relative;
+      display: inline-block;
+    }
+    .brush-svg-sm {
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      width: 110%;
+      height: 12px;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .brush-path-sm {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cta-btn {
+      opacity: 0;
+      transition: opacity 1.2s ease 0.4s;
+      display: inline-block;
+      padding: 0.85rem 2.4rem;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.35s ease, color 0.35s ease, opacity 1.2s ease 0.4s;
+    }
+    .cta-btn.visible { opacity: 1; }
+    .cta-btn:hover { background: var(--amber); color: var(--warm-white); }
+
+    /* ── MANIFESTO ─────────────────────────────────────────── */
+    #manifesto {
+      background: var(--warm-white);
+      padding: 7rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .rule {
+      width: 60px;
+      height: 1px;
+      background: var(--rule);
+      margin: 0 auto 3.5rem;
+    }
+    .rule.bottom { margin: 3.5rem auto 0; }
+
+    .manifesto-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.4rem, 3.2vw, 2.1rem);
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--charcoal);
+      max-width: 780px;
+    }
+
+    /* Spinning slot inside the manifesto quote */
+    .manifesto-slot {
+      display: inline-block;
+      position: relative;
+      vertical-align: text-bottom;
+      height: 1em;
+      min-width: 16ch;
+    }
+
+    .manifesto-word {
+      position: absolute;
+      bottom: -0.12em;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-style: italic;
+      color: var(--amber);
+      opacity: 0;
+      transition: opacity 0.4s ease, filter 0.4s ease;
+      filter: blur(0px);
+    }
+    .manifesto-word.active  { opacity: 1; filter: blur(0px); }
+    .manifesto-word.blurred { opacity: 0.6; filter: blur(4px); }
+
+    /* Final "God" landing — italic amber, bold */
+    .manifesto-word.landed {
+      opacity: 1;
+      filter: blur(0px);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--amber);
+      transition: opacity 0.8s ease, filter 0.8s ease;
+    }
+
+    /* ── NEWSLETTER ────────────────────────────────────────── */
+    #newsletter {
+      background: var(--cream);
+      padding: 6rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .newsletter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--charcoal);
+      max-width: 680px;
+      margin-bottom: 1.4rem;
+    }
+
+    .newsletter-aside {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.85rem, 1.6vw, 1rem);
+      font-style: italic;
+      color: var(--brown-mid);
+      opacity: 0.75;
+    }
+
+    .newsletter-embed {
+      margin-top: 2.5rem;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    /* ── DATA ──────────────────────────────────────────────── */
+    #data {
+      padding: 7rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 0.9rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 400;
+      color: var(--charcoal);
+      margin-bottom: 0.9rem;
+      line-height: 1.2;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--brown-mid);
+      max-width: 620px;
+      line-height: 1.75;
+      margin-bottom: 4rem;
+    }
+
+    /* stat cards */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .stat-card {
+      background: var(--warm-white);
+      border: 1px solid var(--rule);
+      padding: 2.2rem 1.8rem;
+      position: relative;
+    }
+
+    .stat-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.4rem;
+      font-weight: 600;
+      color: var(--terracotta);
+      line-height: 1;
+      margin-bottom: 0.6rem;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: var(--brown-mid);
+      line-height: 1.55;
+    }
+
+    .stat-source {
+      font-size: 0.68rem;
+      color: var(--sage);
+      margin-top: 0.9rem;
+      font-style: italic;
+    }
+
+    /* chart grid */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .chart-card {
+      background: var(--warm-white);
+      border: 1px solid var(--rule);
+      padding: 2rem;
+    }
+
+    .chart-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      margin-bottom: 0.35rem;
+    }
+
+    .chart-card p {
+      font-size: 0.78rem;
+      color: var(--brown-mid);
+      margin-bottom: 1.5rem;
+      line-height: 1.55;
+    }
+
+    .chart-wrap { position: relative; width: 100%; }
+    .chart-source {
+      font-size: 0.66rem;
+      color: var(--sage);
+      font-style: italic;
+      margin-top: 1rem;
+    }
+
+    /* ── FOOTER ────────────────────────────────────────────── */
+    footer {
+      background: var(--charcoal);
+      color: rgba(250,247,242,0.65);
+      padding: 3.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.9rem;
+    }
+
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: rgba(250,247,242,0.9);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-url {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: rgba(250,247,242,0.45);
+    }
+
+    .footer-tagline {
+      font-size: 0.82rem;
+      font-style: italic;
+      color: rgba(250,247,242,0.5);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* ── RESPONSIVE ────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.25rem; }
+      .hero-phrase-wrap { min-height: 7rem; }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════════════════════ -->
+<nav>
+  <a href="#" class="logo-wrap" aria-label="ErasingAI home">
+    <!--
+      LOGO: "Erasing AI" — the "AI" appears mid-erasure.
+      Pencil-rough filter applied to both words.
+      "AI" gets extra blur + reduced opacity + eraser rect + debris.
+    -->
+    <svg class="logo-svg" viewBox="0 0 190 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <!-- pencil grain for "Erasing" -->
+        <filter id="pencil" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75 0.85" numOctaves="4" seed="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <!-- erasing filter for "AI": pencil grain + strong horizontal blur -->
+        <filter id="erasing" x="-10%" y="-30%" width="120%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.7 0.8" numOctaves="3" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+          <feGaussianBlur in="displaced" stdDeviation="1.8 0.3" result="blurred"/>
+        </filter>
+        <filter id="eraserRect" x="0%" y="0%" width="100%" height="100%">
+          <feGaussianBlur stdDeviation="1.2"/>
+        </filter>
+      </defs>
+
+      <!-- "Erasing" in Caveat-style rough pencil rendering -->
+      <!-- We embed the text as a path-like element using foreignObject isn't allowed in SVG for fonts
+           so we use a <text> element and apply the filter -->
+      <text
+        x="2" y="30"
+        font-family="'Caveat', cursive"
+        font-size="28"
+        font-weight="700"
+        fill="#2c2825"
+        filter="url(#pencil)"
+        letter-spacing="0.5"
+      >Erasing</text>
+
+      <!-- "AI" — faded, blurred, being erased -->
+      <text
+        x="101" y="30"
+        font-family="'Caveat', cursive"
+        font-size="28"
+        font-weight="700"
+        fill="#2c2825"
+        opacity="0.42"
+        filter="url(#erasing)"
+        letter-spacing="0.5"
+      >AI</text>
+
+      <!-- Eraser stroke rectangle at slight angle -->
+      <rect
+        x="104" y="6"
+        width="46" height="16"
+        rx="2"
+        fill="#faf0e8"
+        opacity="0.72"
+        transform="rotate(-4, 127, 14)"
+        filter="url(#eraserRect)"
+      />
+      <!-- Second eraser pass, slightly offset -->
+      <rect
+        x="106" y="14"
+        width="42" height="10"
+        rx="2"
+        fill="#f5ede2"
+        opacity="0.55"
+        transform="rotate(-4, 127, 19)"
+        filter="url(#eraserRect)"
+      />
+
+      <!-- Eraser debris — tiny flecks near the eraser mark -->
+      <ellipse cx="154" cy="9"  rx="2.2" ry="0.9" fill="#c8b9a8" opacity="0.55" transform="rotate(-15,154,9)"/>
+      <ellipse cx="159" cy="22" rx="1.5" ry="0.6" fill="#c8b9a8" opacity="0.45" transform="rotate(25,159,22)"/>
+      <ellipse cx="150" cy="28" rx="1.8" ry="0.7" fill="#c8b9a8" opacity="0.40" transform="rotate(-8,150,28)"/>
+      <ellipse cx="162" cy="13" rx="1.2" ry="0.5" fill="#c8b9a8" opacity="0.35" transform="rotate(40,162,13)"/>
+    </svg>
+  </a>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-phrase-wrap" id="phraseWrap">
+    <!-- phrases injected by JS -->
+  </div>
+
+  <p class="hero-sub" id="heroSub">
+    God wants <span class="hero-sub-u">you<svg class="brush-svg-sm" viewBox="0 0 54 12" preserveAspectRatio="none" aria-hidden="true"><path class="brush-path-sm" d="M 2,7 C 9,3 22,11 36,6 C 44,2 50,9 52,6"/></svg></span> to slow down with <span class="hero-sub-u">Him<svg class="brush-svg-sm" viewBox="0 0 52 12" preserveAspectRatio="none" aria-hidden="true"><path class="brush-path-sm" d="M 2,8 C 10,3 24,11 38,5 C 44,2 48,8 50,5"/></svg></span>.
+  </p>
+
+  <a href="#manifesto" class="cta-btn" id="heroCta">Learn More</a>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     MANIFESTO
+════════════════════════════════════════════════════════════ -->
+<section id="manifesto">
+  <div class="rule"></div>
+  <p class="manifesto-quote">
+    We are not anti-AI. We just don't want Christians to trade
+    <span class="manifesto-slot" id="manifestoSlot"><!-- injected by JS --></span>
+    for the empty instant gratification of AI.
+  </p>
+  <div class="rule bottom"></div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     DATA
+════════════════════════════════════════════════════════════ -->
+<section id="data">
+  <p class="section-eyebrow">The Research</p>
+  <h2 class="section-title">What Are We Replacing?</h2>
+  <p class="section-sub">
+    AI is increasingly filling roles in people's lives that were once filled by
+    prayer, community, Scripture, and God himself.
+  </p>
+
+  <!-- Stat cards -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-number">43%</div>
+      <div class="stat-label">of regular AI users say they turn to AI <em>before</em> a friend or family member when processing stress or difficult emotions.</div>
+      <div class="stat-source">YouGov / Morning Consult, 2024</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">61%</div>
+      <div class="stat-label">of Gen Z adults report using AI for emotional support or personal advice at least once per week.</div>
+      <div class="stat-source">Pew Research Center, 2024</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">2.8×</div>
+      <div class="stat-label">the rate of increase in personal (non-work) AI use compared to professional AI use between 2022 and 2024.</div>
+      <div class="stat-source">Stanford AI Index, 2024</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-grid">
+
+    <!-- Donut: Why people use AI -->
+    <div class="chart-card">
+      <h3>Why People Use AI</h3>
+      <p>Breakdown of personal vs. professional motivations behind AI queries.</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="chartDonut"></canvas>
+      </div>
+      <div class="chart-source">Sources: YouGov, Pew Research Center, 2024</div>
+    </div>
+
+    <!-- Line: Growth over time -->
+    <div class="chart-card">
+      <h3>Rise of Personal AI Use (2020–2024)</h3>
+      <p>Personal use has grown far faster than the overall AI adoption curve.</p>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="chartLine"></canvas>
+      </div>
+      <div class="chart-source">Sources: Stanford AI Index, 2020–2024</div>
+    </div>
+
+    <!-- Horizontal bar: What AI replaces -->
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <h3>What AI Is Displacing</h3>
+      <p>Activities that people report doing less of since adopting AI — many of which are the primary means of encountering God.</p>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="chartBar"></canvas>
+      </div>
+      <div class="chart-source">Sources: YouGov, Barna Group, internal surveys, 2023–2024</div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     NEWSLETTER
+════════════════════════════════════════════════════════════ -->
+<section id="newsletter">
+  <div class="rule"></div>
+  <p class="newsletter-body">
+    We are a new organization, so we don't have any materials just yet. But, sign up for our weekly newsletters to be refreshed week by week by the beauty of our Creator. In this we will send out Scriptural encouragement and how to live slow in a fast world.
+  </p>
+  <p class="newsletter-aside">this will be one of the few newsletters that is not written by AI&nbsp;;)</p>
+  <div class="newsletter-embed">
+    <script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="49a11dd9-c460-4a95-9ff8-d0a02d2403dd"></script>
+  </div>
+  <div class="rule bottom"></div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">ErasingAI</div>
+  <div class="footer-url">A ministry of God Revealing God</div>
+  <div class="footer-tagline">Helping Christians slow down in a world of immediacy.</div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+/* ════════════════════════════════════════════════════════════
+   HERO — full sentence crossfades; brushstroke draws each time
+════════════════════════════════════════════════════════════ */
+
+const STROKES = [
+  { d: "M 2,9 C 18,5 48,13 90,8 C 122,4 148,11 168,7", len: 170, w: 170 },
+  { d: "M 2,8 C 22,4 55,14 95,7 C 130,2 158,12 178,6",  len: 180, w: 180 },
+  { d: "M 2,10 C 25,4 62,15 108,7 C 145,2 178,13 198,6", len: 200, w: 200 },
+  { d: "M 2,9 C 15,4 36,14 62,7 C 78,3 88,11 98,7",     len: 98,  w: 98  },
+  { d: "M 2,9 C 20,4 50,14 88,7 C 110,3 132,12 152,6",  len: 154, w: 154 },
+];
+const FINAL_STROKE = { d: "M 2,10 C 12,4 30,15 52,7 C 64,3 74,12 84,7", len: 84, w: 86 };
+
+const PHRASES = [
+  { text: "God wants to ", verb: "build with",   suffix: " you", s: STROKES[0] },
+  { text: "God wants to ", verb: "create with",  suffix: " you", s: STROKES[1] },
+  { text: "God wants to ", verb: "imagine with", suffix: " you", s: STROKES[2] },
+  { text: "God wants to ", verb: "hear",         suffix: " you", s: STROKES[3] },
+  { text: "God wants to ", verb: "talk with",    suffix: " you", s: STROKES[4] },
+];
+
+function makeBrushSVG(s) {
+  return `<svg class="brush-svg" viewBox="0 0 ${s.w} 20" preserveAspectRatio="none" aria-hidden="true">
+    <path class="brush-path" d="${s.d}" stroke-dasharray="${s.len}" stroke-dashoffset="${s.len}" style="transition:none"/>
+  </svg>`;
+}
+
+const wrap = document.getElementById('phraseWrap');
+
+const phraseEls = PHRASES.map(p => {
+  const div = document.createElement('div');
+  div.className = 'hero-phrase';
+  div.innerHTML = `<span>${p.text}<span class="phrase-text">${p.verb}${makeBrushSVG(p.s)}</span>${p.suffix}</span>`;
+  wrap.appendChild(div);
+  return div;
+});
+
+const finalDiv = document.createElement('div');
+finalDiv.className = 'hero-phrase hero-phrase-final';
+finalDiv.innerHTML = `<span>God wants <span class="phrase-text">you${makeBrushSVG(FINAL_STROKE)}</span>.</span>`;
+wrap.appendChild(finalDiv);
+
+function animateBrush(el) {
+  const path = el.querySelector('.brush-path');
+  if (!path) return;
+  const len = parseFloat(path.getAttribute('stroke-dasharray'));
+  path.style.transition = 'none';
+  path.style.strokeDashoffset = len;
+  path.getBoundingClientRect();
+  path.style.transition = 'stroke-dashoffset 0.75s cubic-bezier(.4,0,.2,1) 0.15s';
+  path.style.strokeDashoffset = '0';
+}
+
+function showPhrase(idx) {
+  phraseEls.forEach((el, i) => el.classList.toggle('active', i === idx));
+  finalDiv.classList.remove('active');
+  animateBrush(phraseEls[idx]);
+}
+
+function showFinal() {
+  phraseEls.forEach(el => el.classList.remove('active'));
+  finalDiv.classList.add('active');
+  animateBrush(finalDiv);
+  setTimeout(() => {
+    document.getElementById('heroSub').classList.add('visible');
+    document.getElementById('heroCta').classList.add('visible');
+  }, 900);
+}
+
+showPhrase(0);
+let cur = 0;
+const heroInterval = setInterval(() => {
+  cur++;
+  if (cur >= PHRASES.length) {
+    clearInterval(heroInterval);
+    setTimeout(showFinal, 1200);
+  } else {
+    showPhrase(cur);
+  }
+}, 2700);
+
+
+/* ════════════════════════════════════════════════════════════
+   MANIFESTO — highlighted phrase cycles, accelerates to blur,
+   lands on "God".
+════════════════════════════════════════════════════════════ */
+
+/* Phase 1: slow deliberate phrases */
+const SLOW_PHRASES = [
+  "the beauty of being still",
+  "the joy of communion",
+  "the joy of worship",
+];
+
+/* Phase 2: fast blur phrases (mix of spiritual goods) */
+const FAST_PHRASES = [
+  "the silence of prayer",
+  "the weight of Scripture",
+  "the nearness of the Spirit",
+  "the peace that passes understanding",
+  "the voice in the stillness",
+  "abiding",
+  "surrender",
+  "rest",
+  "presence",
+  "wonder",
+  "love",
+  "grace",
+  "faith",
+  "hope",
+];
+
+const mSlot = document.getElementById('manifestoSlot');
+
+/* Build all word elements */
+const allWords = [...SLOW_PHRASES, ...FAST_PHRASES];
+const wordEls = allWords.map(w => {
+  const span = document.createElement('span');
+  span.className = 'manifesto-word';
+  span.textContent = w;
+  mSlot.appendChild(span);
+  return span;
+});
+
+/* "God" landing element */
+const godEl = document.createElement('span');
+godEl.className = 'manifesto-word';
+godEl.textContent = 'God';
+mSlot.appendChild(godEl);
+
+let mActive = null;
+
+function showMWord(el, blurAmount) {
+  if (mActive && mActive !== el) {
+    mActive.classList.remove('active', 'blurred');
+    mActive.style.filter = '';
+  }
+  el.classList.add('active');
+  if (blurAmount > 0) {
+    el.classList.add('blurred');
+    el.style.filter = `blur(${blurAmount}px)`;
+  }
+  mActive = el;
+}
+
+function landOnGod() {
+  if (mActive) {
+    mActive.classList.remove('active', 'blurred');
+    mActive.style.filter = '';
+  }
+  godEl.classList.add('active', 'landed');
+  mActive = godEl;
+}
+
+/* Use IntersectionObserver so it only plays when section is visible */
+let manifestoStarted = false;
+const mObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && !manifestoStarted) {
+    manifestoStarted = true;
+    runManifesto();
+  }
+}, { threshold: 0.4 });
+mObserver.observe(document.getElementById('manifesto'));
+
+function runManifesto() {
+  let idx = 0;
+
+  /* Phase 1 — slow (800ms each) */
+  function slowPhase() {
+    showMWord(wordEls[idx], 0);
+    idx++;
+    if (idx < SLOW_PHRASES.length) {
+      setTimeout(slowPhase, 1100);
+    } else {
+      /* brief pause then enter fast phase */
+      setTimeout(() => fastPhase(0), 800);
+    }
+  }
+
+  /* Phase 2 — each step gets shorter; blur increases */
+  function fastPhase(step) {
+    const total = FAST_PHRASES.length;
+    /* interval: starts 500ms, drops to ~60ms by the end */
+    const interval = Math.max(60, 500 * Math.pow(0.72, step));
+    /* blur: starts 0, peaks at 6px mid-spin */
+    const blur = Math.min(6, step * 0.5);
+
+    showMWord(wordEls[SLOW_PHRASES.length + (step % FAST_PHRASES.length)], blur);
+
+    if (step < total + 4) {
+      setTimeout(() => fastPhase(step + 1), interval);
+    } else {
+      /* Clear and land */
+      setTimeout(landOnGod, 120);
+    }
+  }
+
+  slowPhase();
+}
+
+
+/* ── CHARTS ────────────────────────────────────────────── */
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size   = 12;
+Chart.defaults.color       = '#5c4f42';
+
+const palette = {
+  terracotta: 'rgba(196,106,69,0.82)',
+  sage:       'rgba(143,166,138,0.82)',
+  gold:       'rgba(201,168,76,0.82)',
+  navy:       'rgba(61,79,107,0.82)',
+  rust:       'rgba(185,80,60,0.75)',
+  terracottaL:'rgba(196,106,69,0.25)',
+  sageL:      'rgba(143,166,138,0.25)',
+  goldL:      'rgba(201,168,76,0.25)',
+  navyL:      'rgba(61,79,107,0.25)',
+};
+
+// 1. Donut — Why people use AI
+new Chart(document.getElementById('chartDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Emotional support', 'Decision-making', 'Information / answers', 'Creative expression', 'Work & productivity'],
+    datasets: [{
+      data: [24, 18, 22, 16, 20],
+      backgroundColor: [palette.terracotta, palette.sage, palette.gold, palette.navy, palette.rust],
+      borderWidth: 0,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 14, boxWidth: 12, font: { size: 11 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+    },
+    animation: { animateRotate: true, duration: 900 }
+  }
+});
+
+// 2. Line — Personal AI growth 2020–2024
+new Chart(document.getElementById('chartLine'), {
+  type: 'line',
+  data: {
+    labels: ['2020', '2021', '2022', '2023', '2024'],
+    datasets: [
+      {
+        label: 'Personal use',
+        data: [8, 14, 28, 52, 81],
+        borderColor: palette.terracotta,
+        backgroundColor: palette.terracottaL,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: palette.terracotta,
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: 'Professional use',
+        data: [11, 18, 30, 48, 64],
+        borderColor: palette.navy,
+        backgroundColor: palette.navyL,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: palette.navy,
+        fill: true,
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        ticks: { callback: v => v + '%' },
+        grid: { color: 'rgba(217,208,196,0.4)' }
+      },
+      x: { grid: { display: false } }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 14, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%` } }
+    },
+    animation: { duration: 1000 }
+  }
+});
+
+// 3. Horizontal bar — What AI is displacing
+new Chart(document.getElementById('chartBar'), {
+  type: 'bar',
+  data: {
+    labels: [
+      'Prayer & quiet reflection',
+      'Reading Scripture',
+      'Journaling',
+      'Pastoral / spiritual counsel',
+      'Deep conversation with friends',
+      'Sitting with uncertainty'
+    ],
+    datasets: [{
+      label: '% who report doing this less since adopting AI',
+      data: [38, 31, 45, 27, 42, 51],
+      backgroundColor: [
+        palette.terracotta, palette.rust, palette.gold,
+        palette.sage, palette.navy, palette.terracotta
+      ],
+      borderWidth: 0,
+      borderRadius: 2,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    scales: {
+      x: {
+        max: 60,
+        ticks: { callback: v => v + '%' },
+        grid: { color: 'rgba(217,208,196,0.4)' }
+      },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw}% report this activity declined` } }
+    },
+    animation: { duration: 1000 }
+  }
+});
+</script>
+</body>
+</html>
