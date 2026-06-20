@@ -54,6 +54,19 @@
     .logo-wrap { display: flex; align-items: center; text-decoration: none; }
     .logo-svg  { height: 38px; width: auto; overflow: visible; }
 
+    .nav-belief {
+      margin-left: auto;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--brown-mid);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.25s ease;
+    }
+    .nav-belief:hover { color: var(--amber); }
+
     /* ── HERO ──────────────────────────────────────────────── */
     #hero {
       min-height: 100svh;
@@ -63,41 +76,87 @@
       justify-content: center;
       text-align: center;
       padding: 7rem 1.5rem 4rem;
-      position: relative;
     }
 
+    @keyframes heroWordIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Wraps the cycling sentence + the final sentence overlay */
     .hero-phrase-wrap {
       position: relative;
-      min-height: 5.5rem;
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto 1.5rem;
-    }
-
-    .hero-phrase {
-      position: absolute;
-      inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      opacity: 0;
-      transition: opacity 0.9s ease;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 1.5rem;
+      /* height set by the static sentence */
+    }
+
+    /* The always-visible static sentence */
+    .hero-static {
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(2rem, 5.5vw, 3.6rem);
       font-weight: 300;
       color: var(--charcoal);
       letter-spacing: 0.01em;
-      line-height: 1.2;
+      line-height: 1.35;
+      transition: opacity 0.9s ease;
+      white-space: nowrap;
     }
-    .hero-phrase.active { opacity: 1; }
 
-    .hero-phrase-final {
+    /* Staggered word entry */
+    .hero-prefix {
+      opacity: 0;
+      animation: heroWordIn 0.8s ease 0.35s forwards;
+    }
+    .hero-verb-slot {
+      display: inline-grid;
+      vertical-align: baseline;
+      justify-items: center;
+      opacity: 0;
+      animation: heroWordIn 0.8s ease 0.8s forwards;
+    }
+    .hero-suffix {
+      opacity: 0;
+      animation: heroWordIn 0.8s ease 1.2s forwards;
+    }
+
+    /* All verbs stacked in the same grid cell */
+    .hero-verb {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      position: relative;
+    }
+    .hero-verb.active { opacity: 1; }
+
+    /* Final "God wants you." overlaid on top */
+    .hero-final {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1s ease;
+      font-family: 'Cormorant Garamond', serif;
       font-size: clamp(2.4rem, 6.5vw, 4.2rem);
       font-weight: 400;
+      color: var(--charcoal);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .hero-final.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    /* inline underline SVG */
+    /* Brushstroke underline */
     .phrase-text { position: relative; display: inline-block; }
     .brush-svg {
       position: absolute;
@@ -128,26 +187,23 @@
       margin-bottom: 2.5rem;
     }
     .hero-sub.visible { opacity: 1; }
-    .hero-sub-u {
+
+    /* Wrapper so the persistent underline can sit below the slot */
+    .hero-slot-wrap {
       position: relative;
       display: inline-block;
+      vertical-align: baseline;
     }
-    .brush-svg-sm {
+    /* Single brushstroke drawn once, stays permanently */
+    .hero-underline {
       position: absolute;
       left: 50%;
-      bottom: -5px;
+      bottom: -10px;
       transform: translateX(-50%);
       width: 110%;
-      height: 12px;
+      height: 18px;
       pointer-events: none;
       overflow: visible;
-    }
-    .brush-path-sm {
-      fill: none;
-      stroke: var(--amber);
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
 
     .cta-btn {
@@ -167,6 +223,36 @@
     }
     .cta-btn.visible { opacity: 1; }
     .cta-btn:hover { background: var(--amber); color: var(--warm-white); }
+
+    .hero-scroll {
+      opacity: 0;
+      transition: opacity 1.2s ease 0.6s;
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--brown-mid);
+    }
+    .hero-scroll.visible { opacity: 1; }
+    .hero-scroll span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--brown-mid);
+      opacity: 0.6;
+    }
+    .hero-scroll svg {
+      width: 16px;
+      height: 20px;
+      animation: scrollBob 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollBob {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50%       { transform: translateY(5px); opacity: 0.85; }
+    }
 
     /* ── MANIFESTO ─────────────────────────────────────────── */
     #manifesto {
@@ -496,6 +582,7 @@
       <ellipse cx="162" cy="13" rx="1.2" ry="0.5" fill="#c8b9a8" opacity="0.35" transform="rotate(40,162,13)"/>
     </svg>
   </a>
+  <a href="beliefs.html" class="nav-belief">our beliefs</a>
 </nav>
 
 
@@ -503,15 +590,24 @@
      HERO
 ════════════════════════════════════════════════════════════ -->
 <section id="hero">
-  <div class="hero-phrase-wrap" id="phraseWrap">
-    <!-- phrases injected by JS -->
+  <div class="hero-phrase-wrap">
+    <p class="hero-static" id="heroStatic">
+      <span class="hero-prefix">God wants to </span><span class="hero-slot-wrap"><span
+        class="hero-verb-slot" id="heroVerbSlot"
+      ><!-- verbs injected by JS --></span><svg id="heroUnderline" class="hero-underline" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path class="brush-path" d="M 2,10 C 25,4 62,15 108,7 C 145,2 178,13 198,6" stroke-dasharray="200" stroke-dashoffset="200" style="transition:none"/></svg></span><span
+        class="hero-suffix"> you</span>
+    </p>
+    <p class="hero-final" id="heroFinal">
+      <span>God wants <span class="phrase-text" id="heroFinalYou">you</span>.</span>
+    </p>
   </div>
 
-  <p class="hero-sub" id="heroSub">
-    God wants <span class="hero-sub-u">you<svg class="brush-svg-sm" viewBox="0 0 54 12" preserveAspectRatio="none" aria-hidden="true"><path class="brush-path-sm" d="M 2,7 C 9,3 22,11 36,6 C 44,2 50,9 52,6"/></svg></span> to slow down with <span class="hero-sub-u">Him<svg class="brush-svg-sm" viewBox="0 0 52 12" preserveAspectRatio="none" aria-hidden="true"><path class="brush-path-sm" d="M 2,8 C 10,3 24,11 38,5 C 44,2 48,8 50,5"/></svg></span>.
-  </p>
-
-  <a href="#manifesto" class="cta-btn" id="heroCta">Learn More</a>
+  <div class="hero-scroll" id="heroScroll">
+    <span>scroll</span>
+    <svg viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M8 2 L8 14 M3 10 L8 15 L13 10" stroke="#5c4f42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
 </section>
 
 
@@ -627,25 +723,19 @@
 ════════════════════════════════════════════════════════════ -->
 <script>
 /* ════════════════════════════════════════════════════════════
-   HERO — full sentence crossfades; brushstroke draws each time
+   HERO — static sentence, only the verb crossfades
 ════════════════════════════════════════════════════════════ */
 
 const STROKES = [
-  { d: "M 2,9 C 18,5 48,13 90,8 C 122,4 148,11 168,7", len: 170, w: 170 },
-  { d: "M 2,8 C 22,4 55,14 95,7 C 130,2 158,12 178,6",  len: 180, w: 180 },
-  { d: "M 2,10 C 25,4 62,15 108,7 C 145,2 178,13 198,6", len: 200, w: 200 },
-  { d: "M 2,9 C 15,4 36,14 62,7 C 78,3 88,11 98,7",     len: 98,  w: 98  },
-  { d: "M 2,9 C 20,4 50,14 88,7 C 110,3 132,12 152,6",  len: 154, w: 154 },
+  { d: "M 2,9 C 18,5 48,13 90,8 C 122,4 148,11 168,7", len: 170, w: 170 }, // build with
+  { d: "M 2,8 C 22,4 55,14 95,7 C 130,2 158,12 178,6",  len: 180, w: 180 }, // create with
+  { d: "M 2,10 C 25,4 62,15 108,7 C 145,2 178,13 198,6", len: 200, w: 200 }, // imagine with
+  { d: "M 2,9 C 15,4 36,14 62,7 C 78,3 88,11 98,7",     len: 98,  w: 98  }, // hear
+  { d: "M 2,9 C 20,4 50,14 88,7 C 110,3 132,12 152,6",  len: 154, w: 154 }, // talk with
 ];
 const FINAL_STROKE = { d: "M 2,10 C 12,4 30,15 52,7 C 64,3 74,12 84,7", len: 84, w: 86 };
 
-const PHRASES = [
-  { text: "God wants to ", verb: "build with",   suffix: " you", s: STROKES[0] },
-  { text: "God wants to ", verb: "create with",  suffix: " you", s: STROKES[1] },
-  { text: "God wants to ", verb: "imagine with", suffix: " you", s: STROKES[2] },
-  { text: "God wants to ", verb: "hear",         suffix: " you", s: STROKES[3] },
-  { text: "God wants to ", verb: "talk with",    suffix: " you", s: STROKES[4] },
-];
+const VERBS = ["build with", "create with", "imagine with", "hear", "talk with"];
 
 function makeBrushSVG(s) {
   return `<svg class="brush-svg" viewBox="0 0 ${s.w} 20" preserveAspectRatio="none" aria-hidden="true">
@@ -653,57 +743,58 @@ function makeBrushSVG(s) {
   </svg>`;
 }
 
-const wrap = document.getElementById('phraseWrap');
-
-const phraseEls = PHRASES.map(p => {
-  const div = document.createElement('div');
-  div.className = 'hero-phrase';
-  div.innerHTML = `<span>${p.text}<span class="phrase-text">${p.verb}${makeBrushSVG(p.s)}</span>${p.suffix}</span>`;
-  wrap.appendChild(div);
-  return div;
+/* Inject verb spans — plain text only, no brushstroke SVG */
+const slot = document.getElementById('heroVerbSlot');
+const verbEls = VERBS.map(v => {
+  const span = document.createElement('span');
+  span.className = 'hero-verb';
+  span.textContent = v;
+  slot.appendChild(span);
+  return span;
 });
 
-const finalDiv = document.createElement('div');
-finalDiv.className = 'hero-phrase hero-phrase-final';
-finalDiv.innerHTML = `<span>God wants <span class="phrase-text">you${makeBrushSVG(FINAL_STROKE)}</span>.</span>`;
-wrap.appendChild(finalDiv);
-
-function animateBrush(el) {
+/* Draw the persistent underline once after the slot animates in */
+function drawPath(el) {
   const path = el.querySelector('.brush-path');
   if (!path) return;
   const len = parseFloat(path.getAttribute('stroke-dasharray'));
   path.style.transition = 'none';
   path.style.strokeDashoffset = len;
   path.getBoundingClientRect();
-  path.style.transition = 'stroke-dashoffset 0.75s cubic-bezier(.4,0,.2,1) 0.15s';
+  path.style.transition = 'stroke-dashoffset 0.85s cubic-bezier(.4,0,.2,1)';
   path.style.strokeDashoffset = '0';
 }
 
-function showPhrase(idx) {
-  phraseEls.forEach((el, i) => el.classList.toggle('active', i === idx));
-  finalDiv.classList.remove('active');
-  animateBrush(phraseEls[idx]);
+/* Draw the slot underline once after the CSS entry animation (~1.6s) */
+setTimeout(() => drawPath(document.getElementById('heroUnderline')), 1000);
+
+/* Inject brushstroke into final "you" — drawn once when final appears */
+const finalYouEl = document.getElementById('heroFinalYou');
+finalYouEl.innerHTML = 'you' + makeBrushSVG(FINAL_STROKE);
+
+function showVerb(idx) {
+  verbEls.forEach((el, i) => el.classList.toggle('active', i === idx));
 }
 
 function showFinal() {
-  phraseEls.forEach(el => el.classList.remove('active'));
-  finalDiv.classList.add('active');
-  animateBrush(finalDiv);
+  document.getElementById('heroStatic').style.opacity = '0';
+  document.getElementById('heroFinal').classList.add('visible');
+  drawPath(finalYouEl);
   setTimeout(() => {
-    document.getElementById('heroSub').classList.add('visible');
-    document.getElementById('heroCta').classList.add('visible');
+    document.getElementById('heroScroll').classList.add('visible');
   }, 900);
 }
 
-showPhrase(0);
+showVerb(0);
+
 let cur = 0;
 const heroInterval = setInterval(() => {
   cur++;
-  if (cur >= PHRASES.length) {
+  if (cur >= VERBS.length) {
     clearInterval(heroInterval);
-    setTimeout(showFinal, 1200);
+    setTimeout(showFinal, 400);
   } else {
-    showPhrase(cur);
+    showVerb(cur);
   }
 }, 2700);
 

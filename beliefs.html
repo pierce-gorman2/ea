@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Beliefs — ErasingAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cfilter id='e' x='-15%25' y='-25%25' width='130%25' height='150%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65 0.75' numOctaves='4' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='4' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeGaussianBlur in='d' stdDeviation='3.5 0.4'/%3E%3C/filter%3E%3Cfilter id='r'%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='64' height='64' rx='10' fill='%23faf7f2'/%3E%3Ctext x='8' y='46' font-family='Caveat%2C cursive' font-size='42' font-weight='700' fill='%232c2825' opacity='0.22' filter='url(%23e)'%3EAI%3C/text%3E%3Crect x='2' y='10' width='60' height='26' rx='3' fill='%23faf0e8' opacity='0.92' transform='rotate(-3 32 23)' filter='url(%23r)'/%3E%3Crect x='2' y='28' width='58' height='18' rx='3' fill='%23f7ece0' opacity='0.82' transform='rotate(-2 32 37)' filter='url(%23r)'/%3E%3Crect x='10' y='20' width='44' height='10' rx='2' fill='%23fdf8f2' opacity='0.6' transform='rotate(2 32 25)' filter='url(%23r)'/%3E%3Cellipse cx='54' cy='11' rx='4' ry='1.5' fill='%23c8b9a8' opacity='0.6' transform='rotate(-15 54 11)'/%3E%3Cellipse cx='59' cy='34' rx='2.5' ry='1' fill='%23c8b9a8' opacity='0.5' transform='rotate(25 59 34)'/%3E%3Cellipse cx='46' cy='50' rx='3' ry='1.2' fill='%23c8b9a8' opacity='0.45' transform='rotate(-8 46 50)'/%3E%3Cellipse cx='14' cy='52' rx='2' ry='0.8' fill='%23c8b9a8' opacity='0.35' transform='rotate(20 14 52)'/%3E%3C/svg%3E">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #faf7f2;
+      --warm-white: #fdfbf8;
+      --charcoal:   #2c2825;
+      --brown-mid:  #5c4f42;
+      --sage:       #8fa68a;
+      --amber:      #c9783a;
+      --rule:       #d9d0c4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      align-items: center;
+      background: rgba(250,247,242,0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(217,208,196,0.4);
+    }
+
+    .logo-wrap { display: flex; align-items: center; text-decoration: none; }
+    .logo-svg  { height: 38px; width: auto; overflow: visible; }
+
+    .nav-back {
+      margin-left: auto;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--brown-mid);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.25s ease;
+    }
+    .nav-back:hover { color: var(--amber); }
+
+    /* ── PAGE ── */
+    .beliefs-page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 9rem 2rem 7rem;
+    }
+
+    .beliefs-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1rem;
+    }
+
+    .beliefs-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 300;
+      color: var(--charcoal);
+      line-height: 1.2;
+      margin-bottom: 3rem;
+    }
+
+    .rule {
+      width: 60px;
+      height: 1px;
+      background: var(--rule);
+      margin-bottom: 3rem;
+    }
+
+    .beliefs-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--charcoal);
+    }
+
+    .beliefs-body p {
+      margin-bottom: 1.8rem;
+    }
+
+    .beliefs-body blockquote {
+      border-left: 2px solid var(--amber);
+      margin: 2.5rem 0;
+      padding: 0.5rem 0 0.5rem 1.8rem;
+      font-style: italic;
+      color: var(--brown-mid);
+    }
+
+    .beliefs-body blockquote cite {
+      display: block;
+      margin-top: 0.75rem;
+      font-size: 0.9em;
+      font-style: normal;
+      letter-spacing: 0.05em;
+      color: var(--sage);
+    }
+
+    .beliefs-closing {
+      margin-top: 3rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--rule);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--brown-mid);
+      font-style: italic;
+    }
+
+    .beliefs-closing .soli {
+      display: block;
+      margin-top: 1.5rem;
+      font-style: normal;
+      font-weight: 600;
+      font-size: 0.85em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal);
+      color: rgba(250,247,242,0.65);
+      padding: 3rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: rgba(250,247,242,0.9);
+    }
+    .footer-sub {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: rgba(250,247,242,0.45);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.25rem; }
+      .beliefs-page { padding: 7rem 1.25rem 5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo-wrap" aria-label="ErasingAI home">
+    <svg class="logo-svg" viewBox="0 0 190 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <filter id="pencil" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75 0.85" numOctaves="4" seed="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="erasing" x="-10%" y="-30%" width="120%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.7 0.8" numOctaves="3" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+          <feGaussianBlur in="displaced" stdDeviation="1.8 0.3"/>
+        </filter>
+        <filter id="eraserRect">
+          <feGaussianBlur stdDeviation="1.2"/>
+        </filter>
+      </defs>
+      <text x="2" y="30" font-family="'Caveat', cursive" font-size="28" font-weight="700" fill="#2c2825" filter="url(#pencil)" letter-spacing="0.5">Erasing</text>
+      <text x="101" y="30" font-family="'Caveat', cursive" font-size="28" font-weight="700" fill="#2c2825" opacity="0.42" filter="url(#erasing)" letter-spacing="0.5">AI</text>
+      <rect x="97" y="6" width="46" height="16" rx="2" fill="#faf0e8" opacity="0.72" transform="rotate(-4,120,14)" filter="url(#eraserRect)"/>
+      <rect x="99" y="14" width="42" height="10" rx="2" fill="#f5ede2" opacity="0.55" transform="rotate(-4,120,19)" filter="url(#eraserRect)"/>
+      <ellipse cx="148" cy="9"  rx="2.2" ry="0.9" fill="#c8b9a8" opacity="0.55" transform="rotate(-15,148,9)"/>
+      <ellipse cx="153" cy="22" rx="1.5" ry="0.6" fill="#c8b9a8" opacity="0.45" transform="rotate(25,153,22)"/>
+      <ellipse cx="144" cy="28" rx="1.8" ry="0.7" fill="#c8b9a8" opacity="0.40" transform="rotate(-8,144,28)"/>
+      <ellipse cx="157" cy="13" rx="1.2" ry="0.5" fill="#c8b9a8" opacity="0.35" transform="rotate(40,157,13)"/>
+    </svg>
+  </a>
+  <a href="index.html" class="nav-back">← home</a>
+</nav>
+
+<main class="beliefs-page">
+  <p class="beliefs-eyebrow">Who we are</p>
+  <h1 class="beliefs-title">Our Beliefs</h1>
+  <div class="rule"></div>
+
+  <div class="beliefs-body">
+    <p>We are Christians who believe that Christ is supreme in and through everything.</p>
+
+    <p>The reason for 'Erasing AI' is not because we are anti-AI, in fact, we use AI for work almost daily. We created this because we saw that AI was taking the place of God (in our own lives as well as the lives of the people around us). We prayed less about our businesses, talked with God less about our problems, stopped relying on God for the success of our work, and stopped being in awe of the Supernatural intelligence all around us (creation).</p>
+
+    <p>The AI takeover reminds us of Jeremiah chapter 2, verses 11–13:</p>
+
+    <blockquote>
+      "Has a nation changed its gods, even though they are no gods? But my people have changed their glory for that which does not profit. Be appalled, O heavens, at this; be shocked, be utterly desolate, declares the Lord, for my people have committed two evils: they have forsaken me, the fountain of living waters, and hewed out cisterns for themselves, broken cisterns that can hold no water."
+      <cite>— Jeremiah 2:11–13, ESV</cite>
+    </blockquote>
+
+    <p>70%–80% of all AI users use AI for their personal life... AI is the god that this nation has turned to. AI is the cistern that holds no water.</p>
+
+    <p>In a world that is speeding up at an unprecedented rate, we believe that God is calling Christians to slow down. Slow down and walk humbly with our God. This ministry exists to help us all do that. Founded in 2026, we are new. We do not have any materials, devotionals, or teachings (yet). What we do have is a newsletter that is sent out every week at 9am CST on Saturday. The aim of this newsletter is to help us all slow down, be in awe of the glory of our God, and walk humbly with our God.</p>
+
+    <p>May the Lord bless you in your endeavor to walk humbly with Him.</p>
+
+    <p>As an exhortation, pursue the simple life. The life that has YHWH at the center of everything. The life that isn't flashy. The life where you abide and walk humbly. The life that is full, rich, and fruitful.</p>
+  </div>
+
+  <div class="beliefs-closing">
+    <p>Live faithfully. Walk humbly. Die well.</p>
+    <br>
+    <p>In love,<br>A couple of your brothers in Christ.</p>
+    <span class="soli">Soli Deo Gloria</span>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-logo">ErasingAI</div>
+  <div class="footer-sub">A ministry of God Revealing God</div>
+</footer>
+
+</body>
+</html>
